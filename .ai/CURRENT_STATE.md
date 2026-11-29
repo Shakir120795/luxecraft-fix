@@ -968,3 +968,12 @@ User report: editing a listing's main Regular/Sale price in admin saved but neve
 
 - Admin product editor now snapshots the loaded main prices and the smallest ("base") size's prices when the editor opens. On save it compares both sides against that snapshot: if only the main fields changed, they are applied to the base size variant as well; if only the base size card changed, it is mirrored onto the product's main price; if both changed, the main fields win; if neither changed, nothing is synced (existing non-mirrored data is left untouched).
 - Effect: editing the main Regular/Sale price updates the base size on the product page (default selection) and the card's lowest price, while larger sizes keep their own prices. No API or storefront change; admin typecheck + Next build pass. Deployment to AWS is pending the user's pull/build/up, after which the affected product must be re-saved once in admin for the sync to apply.
+
+---
+
+## Fix — Abandoned Checkout Stock Hold Shortened To 10 Minutes (2026-11-29)
+
+User report: stock seemed to drop when items were added to a cart and never came back when removed. Audit result: cart add/remove never touches stock — the hold is created at checkout (order PENDING), converts to a real deduction on payment success, and is released immediately on payment failure (webhook) and on order cancel (customer/admin). The only slow path was a silently abandoned checkout, released by the pending-order cleanup after 30 minutes.
+
+- `PendingOrderCleanupService` defaults changed: expiry 30 → 10 minutes, sweep interval 5 → 2 minutes (both still env-overridable via `PENDING_ORDER_EXPIRY_MINUTES` / `PENDING_ORDER_CLEANUP_INTERVAL_MINUTES`). An abandoned hold now frees within ~10-12 minutes.
+- No change to cart, checkout reservation, payment-success deduction, or the instant release paths. API tsc clean + Jest 13/13 pass. Deployment to AWS pending the user's pull/build/up; if the server env sets `PENDING_ORDER_EXPIRY_MINUTES`, that value must be 10 (or unset) for the new default to apply.

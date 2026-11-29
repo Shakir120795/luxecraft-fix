@@ -614,3 +614,12 @@ LuxeCraft is fully implemented and production-ready:
 - [x] Editor save-time price sync between main price fields and the smallest size variant (edited side wins; untouched data never overwritten).
 - [x] Run admin build (verified 2026-11-29: admin tsc clean + Next build pass).
 - [ ] Deploy to AWS (user runs pull/build/up), then re-save the affected product once in admin and verify the new price on the product page and homepage card.
+
+---
+
+## User-Reported Fix — Stock Hold From Abandoned Checkouts (2026-11-29)
+
+- [x] Audit cart/checkout/payment stock flow (cart never reserves; checkout reserves; failure/cancel release instantly; success deducts).
+- [x] Shorten abandoned pending-order hold: expiry default 30 → 10 min, cleanup interval 5 → 2 min.
+- [x] Run API build/tests (verified 2026-11-29: API tsc clean + Jest 13/13 pass).
+- [ ] Deploy to AWS (user runs pull/build/up) and confirm the server env does not override `PENDING_ORDER_EXPIRY_MINUTES` above 10.
