@@ -959,3 +959,12 @@ Four user-reported fixes on `safe-site-pages-cms-fix`; verified locally (API tsc
 - Admin product create: the API client no longer derives the product status from the legacy `isActive` flag, which forced every new listing to DRAFT even when Active was selected. The editor's explicit status is now sent; `isActive` remains only as a fallback when no status is given (same precedence on update).
 - Variant pricing display: a variant with its own regular price now uses its own sale price (or none) on the product page, in size-filtered listing results, and cards show the lowest priced size. Previously larger sizes inherited the base size's sale price, so every size showed the same amount. Cart/checkout server pricing already used variant-first precedence and is unchanged.
 - Homepage offer label: removed the mobile scroll listener that auto-expanded the label while scrolling; it now opens only on tap/click (or desktop hover).
+
+---
+
+## Fix — Main Price Fields Sync To Base Size (2026-11-29)
+
+User report: editing a listing's main Regular/Sale price in admin saved but never appeared on the storefront (old price kept showing). Confirmed against live data: the save itself worked (e.g. the Terracotta Heriz rug's stored main prices differ from its sizes), but since the 2026-11-20 variant-pricing fix the product page and cards display each size's own price, so the main fields no longer drove the displayed price for sized products.
+
+- Admin product editor now snapshots the loaded main prices and the smallest ("base") size's prices when the editor opens. On save it compares both sides against that snapshot: if only the main fields changed, they are applied to the base size variant as well; if only the base size card changed, it is mirrored onto the product's main price; if both changed, the main fields win; if neither changed, nothing is synced (existing non-mirrored data is left untouched).
+- Effect: editing the main Regular/Sale price updates the base size on the product page (default selection) and the card's lowest price, while larger sizes keep their own prices. No API or storefront change; admin typecheck + Next build pass. Deployment to AWS is pending the user's pull/build/up, after which the affected product must be re-saved once in admin for the sync to apply.

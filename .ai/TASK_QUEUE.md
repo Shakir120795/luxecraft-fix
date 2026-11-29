@@ -605,3 +605,12 @@ LuxeCraft is fully implemented and production-ready:
 - [x] Stop the homepage offer label from expanding on mobile scroll; open only on tap.
 - [x] Run API/admin/storefront builds (verified 2026-11-20: API tsc clean + Jest 13/13; admin and storefront tsc + Next builds pass).
 - [ ] Deploy to AWS (user runs pull/build/up) and browser smoke checks: variant typing, one-save Active listing, per-size prices, label tap-only on mobile.
+
+---
+
+## User-Reported Fix — Admin Main Price Not Reflecting On Storefront (2026-11-29)
+
+- [x] Diagnose: main price save persisted, but sized products display per-size prices, so main-field edits were invisible on the site.
+- [x] Editor save-time price sync between main price fields and the smallest size variant (edited side wins; untouched data never overwritten).
+- [x] Run admin build (verified 2026-11-29: admin tsc clean + Next build pass).
+- [ ] Deploy to AWS (user runs pull/build/up), then re-save the affected product once in admin and verify the new price on the product page and homepage card.
