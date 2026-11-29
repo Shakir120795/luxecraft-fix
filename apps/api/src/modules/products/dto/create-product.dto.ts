@@ -95,11 +95,14 @@ export class CreateProductDto {
   @IsPositive()
   regularPrice!: number;
 
+  // Explicit null clears the sale price (product sells at regular price);
+  // an absent field leaves it unchanged. The transform preserves null
+  // instead of letting @Type(() => Number) turn it into 0.
   @IsOptional()
-  @Type(() => Number)
+  @Transform(({ value }) => (value === null || value === undefined ? value : Number(value)))
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
-  salePrice?: number;
+  salePrice?: number | null;
 
   @IsOptional()
   @IsString()

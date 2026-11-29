@@ -1183,7 +1183,7 @@ export interface CreateProductRequest {
   productNote?: string;
 
   regularPrice: number;
-  salePrice?: number;
+  salePrice?: number | null;
   currency?: string;
 
   categoryId?: string;
@@ -1428,7 +1428,7 @@ export interface CreateVariantRequest {
   sku?: string;
   sortOrder?: number;
   regularPrice?: number;
-  salePrice?: number;
+  salePrice?: number | null;
   weightKg?: number;
   lengthCm?: number;
   widthCm?: number;

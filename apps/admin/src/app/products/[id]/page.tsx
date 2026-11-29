@@ -842,7 +842,9 @@ export default function ProductEditPage() {
       productNote: form.productNote.trim() || undefined,
 
       regularPrice,
-      salePrice: positiveNumber(form.salePrice),
+      // An empty Sale Price field means "no sale": send null so the API
+      // clears the stored sale price instead of leaving the old one.
+      salePrice: positiveNumber(form.salePrice) ?? null,
       currency: form.currency.trim().toUpperCase() || 'USD',
 
       status: forcedStatus ?? form.status,
@@ -892,7 +894,7 @@ export default function ProductEditPage() {
           // so the stored main price (admin list, fallbacks) stays in step.
           payload.regularPrice =
             positiveNumber(baseDraft.regularPrice) ?? payload.regularPrice;
-          payload.salePrice = positiveNumber(baseDraft.salePrice);
+          payload.salePrice = positiveNumber(baseDraft.salePrice) ?? null;
         } else if (mainChanged && baseChanged) {
           syncMainToBaseId = baseDraft.id;
         }
@@ -986,7 +988,7 @@ export default function ProductEditPage() {
           sku: item.sku.trim() || undefined,
           sortOrder: index,
           regularPrice: positiveNumber(item.regularPrice),
-          salePrice: positiveNumber(item.salePrice),
+          salePrice: positiveNumber(item.salePrice) ?? null,
           weightKg: nonNegativeNumber(item.weightKg),
           lengthCm: nonNegativeNumber(item.lengthCm),
           widthCm: nonNegativeNumber(item.widthCm),
@@ -1006,7 +1008,7 @@ export default function ProductEditPage() {
 
         if (syncMainToBaseId && item.id === syncMainToBaseId) {
           variantData.regularPrice = regularPrice;
-          variantData.salePrice = positiveNumber(form.salePrice);
+          variantData.salePrice = positiveNumber(form.salePrice) ?? null;
         }
 
         if (!hasNamedSizeVariants) {
@@ -1016,7 +1018,7 @@ export default function ProductEditPage() {
           // row, so a drifted variant price (e.g. a stray $1 sale price)
           // would otherwise shadow the price the admin actually set.
           variantData.regularPrice = regularPrice;
-          variantData.salePrice = positiveNumber(form.salePrice);
+          variantData.salePrice = positiveNumber(form.salePrice) ?? null;
         }
 
         if (item.id) {

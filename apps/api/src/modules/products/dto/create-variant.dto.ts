@@ -28,11 +28,12 @@ export class CreateVariantDto {
   @IsPositive()
   regularPrice?: number;
 
+  // Explicit null clears the variant's sale price; absent = unchanged.
   @IsOptional()
-  @Type(() => Number)
+  @Transform(({ value }) => (value === null || value === undefined ? value : Number(value)))
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
-  salePrice?: number;
+  salePrice?: number | null;
 
   @IsOptional()
   @Type(() => Number)

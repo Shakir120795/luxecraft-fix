@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsEnum, IsBoolean, IsNumber, MaxLength } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { ProductStatus } from '@prisma/client';
 
 export class UpdateProductDto {
@@ -81,10 +81,12 @@ export class UpdateProductDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   regularPrice?: number;
 
+  // Explicit null clears the sale price (product sells at regular price);
+  // an absent field leaves it unchanged.
   @IsOptional()
-  @Type(() => Number)
+  @Transform(({ value }) => (value === null || value === undefined ? value : Number(value)))
   @IsNumber({ maxDecimalPlaces: 2 })
-  salePrice?: number;
+  salePrice?: number | null;
 
   @IsOptional()
   @IsString()
