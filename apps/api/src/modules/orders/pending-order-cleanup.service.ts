@@ -3,8 +3,13 @@ import { OrderStatus, PaymentStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { releaseCouponCustomerUsage } from '../admin-coupons/coupon-customer-usage';
 
-const DEFAULT_EXPIRY_MINUTES = 30;
-const DEFAULT_INTERVAL_MINUTES = 5;
+// Abandoned checkout holds release after 10 minutes (was 30, shortened
+// 2026-11-29 at the owner's request so stock left in unpaid checkouts
+// frees up quickly). Explicit order cancels and payment failures already
+// release their reservations immediately; this expiry only bounds the
+// silent-abandon case. Both values remain env-overridable.
+const DEFAULT_EXPIRY_MINUTES = 10;
+const DEFAULT_INTERVAL_MINUTES = 2;
 
 @Injectable()
 export class PendingOrderCleanupService implements OnModuleInit, OnModuleDestroy {
