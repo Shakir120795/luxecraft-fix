@@ -758,6 +758,27 @@ export default function ProductEditPage() {
       throw new Error('Regular price must be greater than 0.');
     }
 
+    // A sale price at or above the regular price is always a data-entry
+    // mistake (it makes cards and product pages disagree and can shadow
+    // the real price). Refuse the save and name the offending field.
+    const formSalePrice = positiveNumber(form.salePrice);
+    if (formSalePrice !== undefined && formSalePrice >= regularPrice) {
+      throw new Error('Sale price must be less than the regular price.');
+    }
+    for (const variant of variants) {
+      const variantRegular = positiveNumber(variant.regularPrice);
+      const variantSale = positiveNumber(variant.salePrice);
+      if (
+        variantRegular !== undefined &&
+        variantSale !== undefined &&
+        variantSale >= variantRegular
+      ) {
+        throw new Error(
+          `Sale price for size "${variant.name.trim() || 'Default'}" must be less than its regular price.`,
+        );
+      }
+    }
+
     if (!form.categoryId) {
       throw new Error('Please select a category.');
     }
@@ -984,6 +1005,16 @@ export default function ProductEditPage() {
         };
 
         if (syncMainToBaseId && item.id === syncMainToBaseId) {
+          variantData.regularPrice = regularPrice;
+          variantData.salePrice = positiveNumber(form.salePrice);
+        }
+
+        if (!hasNamedSizeVariants) {
+          // No real sizes: the Default variant is a placeholder whose price
+          // must mirror the product's main prices. The product page and
+          // checkout price from the variant while cards use the product
+          // row, so a drifted variant price (e.g. a stray $1 sale price)
+          // would otherwise shadow the price the admin actually set.
           variantData.regularPrice = regularPrice;
           variantData.salePrice = positiveNumber(form.salePrice);
         }
