@@ -987,3 +987,13 @@ User report with screenshots: the Sky Blue & Terracotta Heriz rug showed $3988 o
 - Admin editor: when a product has no named size variants, saving now writes the main Regular/Sale prices into the Default variant as well (the product page and checkout price from the variant; cards from the product row — they can no longer drift apart on save).
 - Admin editor: a save is now refused when any sale price (product-level or any size) is at or above its regular price, with an error naming the field/size. This is the data-entry pattern that produced the drifted values.
 - Existing drifted listings are cleaned by re-saving them once after deployment (the editor will surface any bad sale value that must be corrected first, e.g. the Terracotta rug's $1 regular price). Admin tsc clean + Next build pass. Deployment pending the user's pull/build/up.
+
+---
+
+## Fix — Sale Price Could Never Be Removed (2026-11-29)
+
+User report: a sale price set on a listing could not be removed — clearing the Sale Price field in the editor and saving left the old sale price in place, so there was no way to switch a product back to selling at its regular price. Root cause: the editor omitted an empty sale price from the request (undefined = "leave unchanged" in the API), and the product/variant DTOs could not carry an explicit null (@Type(() => Number) would also have turned null into 0).
+
+- API DTOs (create/update product, create variant): `salePrice` now accepts an explicit `null` via a null-preserving @Transform; null clears the stored sale price, an absent field leaves it unchanged. Services already treat null correctly (update spreads on !== undefined; create assigns directly). Verified with a throwaway jest spec against the real UpdateProductDto (null survives + validates, absent stays undefined, numbers parse) — 3/3 pass, spec removed after the check.
+- Admin editor: an empty Sale Price field now sends `salePrice: null` for the product, for every variant, and in both price-sync directions (main <-> base size, main -> Default variant), so clearing the sale in one place clears it everywhere the price is displayed/charged.
+- Result: the admin can freely switch any listing between sale price and regular price by setting or clearing the field. API tsc clean + jest 13/13; admin tsc clean + Next build pass. Deployment pending the user's pull/build/up.

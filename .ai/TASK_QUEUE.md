@@ -633,3 +633,12 @@ LuxeCraft is fully implemented and production-ready:
 - [x] Editor: block saves where a sale price is >= its regular price (product or any size), naming the offender.
 - [x] Run admin build (verified 2026-11-29: admin tsc clean + Next build pass).
 - [ ] Deploy to AWS (user runs pull/build/up), then re-save the 3 drifted listings (Sky Blue Heriz, Thai Buddha, Silk & Wool) correcting bad values, and verify card price == product page price live.
+
+---
+
+## User-Reported Fix — Sale Price Removal / Regular Price Switch (2026-11-29)
+
+- [x] Root cause: empty sale field was omitted from the request (undefined = unchanged); DTOs could not carry an explicit null.
+- [x] API DTOs accept null for salePrice (null-preserving transform); editor sends null when the sale field is empty (product, variants, both sync directions).
+- [x] Verify builds/tests (2026-11-29: API tsc clean + jest 13/13, DTO semantics spec 3/3, admin tsc clean + Next build pass).
+- [ ] Deploy to AWS (user runs pull/build/up), then verify live: clear a listing's sale price in admin, save, confirm the storefront shows the regular price with no strikethrough.
