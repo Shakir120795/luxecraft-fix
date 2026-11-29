@@ -216,6 +216,15 @@ export default function ProductEditPage() {
   const [selectedFilters, setSelectedFilters] = useState<Record<string, string[]>>({});
   const [media, setMedia] = useState<MediaDraft[]>([]);
   const [variants, setSizes] = useState<VariantDraft[]>([]);
+  // Prices as loaded when the editor opened, used by the save-time price
+  // sync between the main price fields and the smallest size variant.
+  const [initialPrices, setInitialPrices] = useState<{
+    mainRegular: string;
+    mainSale: string;
+    baseId: string | null;
+    baseRegular: string;
+    baseSale: string;
+  } | null>(null);
   const [customizations, setCustomizations] = useState<CustomizationDraft[]>([]);
   const [useSizes, setUseSizes] = useState(false);
 
@@ -435,6 +444,28 @@ export default function ProductEditPage() {
         // while editing (see variantDrafts below).
         .sort((a, b) => compareSizeLabels(a.name, b.name)),
     );
+
+    const baseLoadedVariant = (product.variants ?? [])
+      .filter(
+        (item: ProductVariant) =>
+          item.name?.trim() && item.name.trim().toLowerCase() !== 'default',
+      )
+      .sort((a: ProductVariant, b: ProductVariant) =>
+        compareSizeLabels(a.name, b.name),
+      )[0];
+    setInitialPrices({
+      mainRegular: String(product.regularPrice ?? ''),
+      mainSale: product.salePrice == null ? '' : String(product.salePrice),
+      baseId: baseLoadedVariant?.id ?? null,
+      baseRegular:
+        baseLoadedVariant?.regularPrice == null
+          ? ''
+          : String(baseLoadedVariant.regularPrice),
+      baseSale:
+        baseLoadedVariant?.salePrice == null
+          ? ''
+          : String(baseLoadedVariant.salePrice),
+    });
 
     setCustomizations(
       (product.customizationOptions ?? []).map(
@@ -810,6 +841,43 @@ export default function ProductEditPage() {
         form.isCustomizable || customizations.length > 0,
     };
 
+    // Price sync for sized products. The storefront shows each size's own
+    // price, so the main Regular/Sale fields take effect on the site only
+    // through the smallest size (the base size: default selection on the
+    // product page and the lowest-price source for cards). Compare both
+    // sides against the values loaded when the editor opened, so the side
+    // the admin actually edited wins and an untouched side never
+    // overwrites the other.
+    let syncMainToBaseId: string | null = null;
+    if (!isNew && initialPrices?.baseId) {
+      const baseDraft = variants
+        .filter(
+          (variant) =>
+            variant.name.trim() &&
+            variant.name.trim().toLowerCase() !== 'default',
+        )
+        .sort((a, b) => compareSizeLabels(a.name, b.name))[0];
+      if (baseDraft?.id && baseDraft.id === initialPrices.baseId) {
+        const mainChanged =
+          form.regularPrice.trim() !== initialPrices.mainRegular ||
+          form.salePrice.trim() !== initialPrices.mainSale;
+        const baseChanged =
+          baseDraft.regularPrice.trim() !== initialPrices.baseRegular ||
+          baseDraft.salePrice.trim() !== initialPrices.baseSale;
+        if (mainChanged && !baseChanged) {
+          syncMainToBaseId = baseDraft.id;
+        } else if (baseChanged && !mainChanged) {
+          // Only the base size card was edited: mirror it onto the product
+          // so the stored main price (admin list, fallbacks) stays in step.
+          payload.regularPrice =
+            positiveNumber(baseDraft.regularPrice) ?? payload.regularPrice;
+          payload.salePrice = positiveNumber(baseDraft.salePrice);
+        } else if (mainChanged && baseChanged) {
+          syncMainToBaseId = baseDraft.id;
+        }
+      }
+    }
+
     const savedProduct = isNew
       ? await createProduct(payload)
       : await updateProduct(productId, payload);
@@ -914,6 +982,11 @@ export default function ProductEditPage() {
           allowBackorder: item.allowBackorder,
           isAvailable: item.isAvailable,
         };
+
+        if (syncMainToBaseId && item.id === syncMainToBaseId) {
+          variantData.regularPrice = regularPrice;
+          variantData.salePrice = positiveNumber(form.salePrice);
+        }
 
         if (item.id) {
           await updateProductVariant(item.id, variantData);
