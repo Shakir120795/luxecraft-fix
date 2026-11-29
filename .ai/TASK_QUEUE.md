@@ -623,3 +623,13 @@ LuxeCraft is fully implemented and production-ready:
 - [x] Shorten abandoned pending-order hold: expiry default 30 → 10 min, cleanup interval 5 → 2 min.
 - [x] Run API build/tests (verified 2026-11-29: API tsc clean + Jest 13/13 pass).
 - [ ] Deploy to AWS (user runs pull/build/up) and confirm the server env does not override `PENDING_ORDER_EXPIRY_MINUTES` above 10.
+
+---
+
+## User-Reported Fix — Card vs Page Price Mismatch (2026-11-29)
+
+- [x] Census all 20 live listings for card vs product-page price mismatch (3 found, all price-data drift between product and variant rows).
+- [x] Editor: sync main prices into the Default variant on save when the product has no named sizes.
+- [x] Editor: block saves where a sale price is >= its regular price (product or any size), naming the offender.
+- [x] Run admin build (verified 2026-11-29: admin tsc clean + Next build pass).
+- [ ] Deploy to AWS (user runs pull/build/up), then re-save the 3 drifted listings (Sky Blue Heriz, Thai Buddha, Silk & Wool) correcting bad values, and verify card price == product page price live.

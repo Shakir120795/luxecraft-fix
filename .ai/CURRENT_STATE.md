@@ -977,3 +977,13 @@ User report: stock seemed to drop when items were added to a cart and never came
 
 - `PendingOrderCleanupService` defaults changed: expiry 30 → 10 minutes, sweep interval 5 → 2 minutes (both still env-overridable via `PENDING_ORDER_EXPIRY_MINUTES` / `PENDING_ORDER_CLEANUP_INTERVAL_MINUTES`). An abandoned hold now frees within ~10-12 minutes.
 - No change to cart, checkout reservation, payment-success deduction, or the instant release paths. API tsc clean + Jest 13/13 pass. Deployment to AWS pending the user's pull/build/up; if the server env sets `PENDING_ORDER_EXPIRY_MINUTES`, that value must be 10 (or unset) for the new default to apply.
+
+---
+
+## Fix — Card vs Product Page Price Mismatch On Default-Variant Listings (2026-11-29)
+
+User report with screenshots: the Sky Blue & Terracotta Heriz rug showed $3988 on cards but $3999 on its product page. Full live census of all 20 listings (card price simulated vs product-page price): exactly 3 mismatches, all from price data drifting between the product row and the variant row — Sky Blue Heriz (only a "Default" variant priced 3999 vs product sale 3988), Thai Buddha figurine (Default variant sale price $1 vs product sale $240 — the product page actually displayed $1), and Silk & Wool rug (4x6 variant sale 2159.98 above its regular 1200, so the card's lowest price came from a different size).
+
+- Admin editor: when a product has no named size variants, saving now writes the main Regular/Sale prices into the Default variant as well (the product page and checkout price from the variant; cards from the product row — they can no longer drift apart on save).
+- Admin editor: a save is now refused when any sale price (product-level or any size) is at or above its regular price, with an error naming the field/size. This is the data-entry pattern that produced the drifted values.
+- Existing drifted listings are cleaned by re-saving them once after deployment (the editor will surface any bad sale value that must be corrected first, e.g. the Terracotta rug's $1 regular price). Admin tsc clean + Next build pass. Deployment pending the user's pull/build/up.
