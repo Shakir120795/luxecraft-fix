@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { getProducts, getCategories, Product, Category } from '@/lib/api';
+import { getAllProducts, getCategories, Product, Category } from '@/lib/api';
 import { ProductCard } from '@/components/ProductCard';
 
 const ITEMS_PER_PAGE = 12;
@@ -69,10 +69,7 @@ function CategoryContent() {
       setLoading(true);
       setError(null);
 
-      const [categoriesData, productsData] = await Promise.all([
-        getCategories(),
-        getProducts(),
-      ]);
+      const categoriesData = await getCategories();
 
       setAllCategories(categoriesData);
 
@@ -88,10 +85,12 @@ function CategoryContent() {
 
       setCategory(foundCategory);
 
-      const categoryProducts = productsData.filter(
-        (product) =>
-          product.categoryId === foundCategory.id &&
-          product.status === 'ACTIVE',
+      // Fetch this category's products from the API (all pages). Filtering
+      // a single default-sized product page client-side silently dropped
+      // every product beyond the first 12, so collections undercounted
+      // versus the products page (e.g. Heriz showed 1 piece instead of 3).
+      const categoryProducts = (await getAllProducts(foundCategory.id)).filter(
+        (product) => product.status === 'ACTIVE',
       );
 
       setProducts(categoryProducts);

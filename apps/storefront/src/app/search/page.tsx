@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { getProducts, Product } from '@/lib/api';
+import { getAllProducts, Product } from '@/lib/api';
 import { ProductCard } from '@/components/ProductCard';
 
 const ITEMS_PER_PAGE = 12;
@@ -53,7 +53,9 @@ function SearchContent() {
   async function searchProducts() {
     try {
       setLoading(true);
-      const allProducts = await getProducts();
+      // All products, not just the API's default first page of 12 —
+      // otherwise anything beyond it can never be found by search.
+      const allProducts = await getAllProducts();
       
       // Search in product name, description, and SKU
       const searchResults = allProducts.filter(product => {

@@ -382,6 +382,25 @@ export async function getProducts(limit?: number, categoryId?: string): Promise<
   }
 }
 
+/**
+ * Fetch every product (optionally within one category), paging through the
+ * API. The products endpoint defaults to 12 items and caps a page at 48, so
+ * a single getProducts() call silently truncates a larger catalogue — pages
+ * that need the full set (collection pages, search) must use this instead.
+ */
+export async function getAllProducts(categoryId?: string): Promise<Product[]> {
+  const pageSize = 48;
+  const first = await getProductsPage({ page: 1, pageSize, categoryId });
+  const items = [...first.items];
+
+  for (let page = 2; page <= first.totalPages; page += 1) {
+    const next = await getProductsPage({ page, pageSize, categoryId });
+    items.push(...next.items);
+  }
+
+  return items;
+}
+
 export async function getCategories(): Promise<Category[]> {
   try {
     const res = await apiFetch(`${API_URL}/storefront/categories`, {
