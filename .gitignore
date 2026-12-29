@@ -91,3 +91,6 @@ apps/api/create-admin.sql
 apps/api/hash-password.js
 apps/api/migration.sql
 apps/api/update-admin-password.sql
+
+# Real VPS environment (secrets) — never commit
+.env.vps
