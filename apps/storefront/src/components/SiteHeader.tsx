@@ -780,7 +780,7 @@ export function SiteHeader() {
       )}
 
       {menuOpen && (
-        <nav className="border-t border-black/10 bg-white px-5 py-6 lg:hidden" aria-label="Mobile navigation">
+        <nav className="max-h-[80dvh] overflow-y-auto border-t border-black/10 bg-white px-5 py-6 lg:hidden" aria-label="Mobile navigation">
           <div className="mx-auto flex max-w-[1400px] flex-col gap-4">
             {navigation.map((item, index) => (
               <Link
@@ -808,7 +808,11 @@ export function SiteHeader() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-1">
-                  {categories.slice(0, 6).map((category) => (
+                  {/* All collections, name-sorted like the RUGS tab. This was
+                      slice(0, 6), which hid every category past the sixth. */}
+                  {[...categories]
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((category) => (
                     <Link
                       key={category.id}
                       href={`/categories/${category.slug}`}
