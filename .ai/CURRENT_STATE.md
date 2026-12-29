@@ -1009,3 +1009,9 @@ User report (video): on mobile, HERIZ RUGS from the side menu showed 1 piece whi
 - Search page: searches `getAllProducts()` instead of the first 12.
 - Storefront tsc clean + Next build pass. Deployment pending the user's pull/build/up (this deploy also carries the 29 Nov sale-removal fix 179ef59 if it was not already deployed).
 - Data notes for the owner (not code): category names "CHINES RUGS" and "PERSION RUGS" are misspelled in the database (rename in admin; slugs/links unaffected), and KILIM RUGS contains two listings with the identical name "Olive, Ochre & Taupe Swedish Geometric Kilim Rug" (possible duplicate).
+
+---
+
+## Fix — Mobile Menu Collections List Cut At Six (2026-12-29)
+
+User screenshot: the mobile menu COLLECTIONS list stopped at PERSION RUGS — "pura list nhi a rha, aadha cut gya hai". Root cause: SiteHeader rendered `categories.slice(0, 6)`; with 11 categories, TIBETAN / Hand Knotted / Hand Tufted / Flat Weave / Crafts & Statues never appeared in the mobile menu. Fix: render all categories name-sorted (same order as the RUGS tab) and make the mobile nav scrollable (`max-h-[80dvh] overflow-y-auto`) so the longer list cannot push Wishlist/Login/Cart off-screen. Storefront tsc clean + Next build pass. Deployment pending the user's pull/build/up.

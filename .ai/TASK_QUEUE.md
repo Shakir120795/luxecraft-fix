@@ -652,3 +652,12 @@ LuxeCraft is fully implemented and production-ready:
 - [x] Run storefront checks (2026-12-29: tsc clean + Next build pass).
 - [ ] Deploy to AWS (user runs pull/build/up), then verify live: every collection count equals the products-page count for that category; search finds products beyond the first 12.
 - [ ] Owner data cleanup in admin: rename CHINES RUGS -> CHINESE RUGS and PERSION RUGS -> PERSIAN RUGS; check the duplicate-named Kilim listing.
+
+---
+
+## User-Reported Fix — Mobile Menu Collections Cut Off (2026-12-29)
+
+- [x] Root cause: `categories.slice(0, 6)` in SiteHeader mobile menu hid 5 of 11 categories.
+- [x] Show all categories name-sorted; mobile nav scrollable so bottom buttons stay reachable.
+- [x] Run storefront checks (2026-12-29: tsc clean + Next build pass).
+- [ ] Deploy to AWS with the collection-count fix, then verify on mobile: full collections list visible/scrollable.
