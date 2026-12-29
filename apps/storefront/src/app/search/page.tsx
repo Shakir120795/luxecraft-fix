@@ -53,20 +53,11 @@ function SearchContent() {
   async function searchProducts() {
     try {
       setLoading(true);
-      // All products, not just the API's default first page of 12 —
-      // otherwise anything beyond it can never be found by search.
-      const allProducts = await getAllProducts();
-      
-      // Search in product name, description, and SKU
-      const searchResults = allProducts.filter(product => {
-        const searchLower = query.toLowerCase();
-        return (
-          product.name.toLowerCase().includes(searchLower) ||
-          product.description.toLowerCase().includes(searchLower) ||
-          product.sku.toLowerCase().includes(searchLower) ||
-          (product.shortDescription && product.shortDescription.toLowerCase().includes(searchLower))
-        );
-      });
+      // Server-side search over the full catalogue (name, description,
+      // short description, SKU). The old client-side filter only saw the
+      // API's default first page of 12 products and crashed outright
+      // because list responses carry description: null.
+      const searchResults = await getAllProducts({ search: query });
 
       setProducts(searchResults);
     } catch (err) {

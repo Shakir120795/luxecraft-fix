@@ -163,6 +163,7 @@ export class StorefrontService {
         OR: [
           { name: { contains: params.search, mode: 'insensitive' } },
           { description: { contains: params.search, mode: 'insensitive' } },
+          { shortDescription: { contains: params.search, mode: 'insensitive' } },
           { sku: { contains: params.search, mode: 'insensitive' } },
         ],
       });

@@ -388,13 +388,15 @@ export async function getProducts(limit?: number, categoryId?: string): Promise<
  * a single getProducts() call silently truncates a larger catalogue — pages
  * that need the full set (collection pages, search) must use this instead.
  */
-export async function getAllProducts(categoryId?: string): Promise<Product[]> {
+export async function getAllProducts(
+  params: { categoryId?: string; search?: string } = {},
+): Promise<Product[]> {
   const pageSize = 48;
-  const first = await getProductsPage({ page: 1, pageSize, categoryId });
+  const first = await getProductsPage({ page: 1, pageSize, ...params });
   const items = [...first.items];
 
   for (let page = 2; page <= first.totalPages; page += 1) {
-    const next = await getProductsPage({ page, pageSize, categoryId });
+    const next = await getProductsPage({ page, pageSize, ...params });
     items.push(...next.items);
   }
 

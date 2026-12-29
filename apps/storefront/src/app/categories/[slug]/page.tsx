@@ -89,7 +89,7 @@ function CategoryContent() {
       // a single default-sized product page client-side silently dropped
       // every product beyond the first 12, so collections undercounted
       // versus the products page (e.g. Heriz showed 1 piece instead of 3).
-      const categoryProducts = (await getAllProducts(foundCategory.id)).filter(
+      const categoryProducts = (await getAllProducts({ categoryId: foundCategory.id })).filter(
         (product) => product.status === 'ACTIVE',
       );
 
