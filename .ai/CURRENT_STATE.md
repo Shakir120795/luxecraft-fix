@@ -1015,3 +1015,14 @@ User report (video): on mobile, HERIZ RUGS from the side menu showed 1 piece whi
 ## Fix — Mobile Menu Collections List Cut At Six (2026-12-29)
 
 User screenshot: the mobile menu COLLECTIONS list stopped at PERSION RUGS — "pura list nhi a rha, aadha cut gya hai". Root cause: SiteHeader rendered `categories.slice(0, 6)`; with 11 categories, TIBETAN / Hand Knotted / Hand Tufted / Flat Weave / Crafts & Statues never appeared in the mobile menu. Fix: render all categories name-sorted (same order as the RUGS tab) and make the mobile nav scrollable (`max-h-[80dvh] overflow-y-auto`) so the longer list cannot push Wishlist/Login/Cart off-screen. Storefront tsc clean + Next build pass. Deployment pending the user's pull/build/up.
+
+---
+
+## Fix — Search Page Crashed On Every Query (2026-12-29)
+
+Live verification of the collection-count deploy (Heriz 4 pieces, Tibetan 8 pieces — both correct now) exposed that `/search?q=Buddha` showed "Failed to search products" with 0 results. Root cause: the search page filtered products client-side with `product.description.toLowerCase()`, but list responses carry `description: null` for every product, so the filter threw on the first item. Search was therefore broken for every query, not just truncated to 12 products.
+
+- Search page now uses the API's server-side search (name / description / SKU) via `getAllProducts({ search })`, paging through all matches; client-side sort/pagination over results unchanged.
+- API search OR extended with `shortDescription` so server matching covers every field the old client filter intended.
+- `getAllProducts` generalized to take `{ categoryId?, search? }`; collection page updated to the new signature.
+- Verified against live API before deploy: `search=Buddha` returns the Thai Buddha figurine, `search=heriz` returns 4. API tsc clean + jest 13/13; storefront tsc clean + Next build pass. Deployment pending the user's pull/build/up (api + storefront).

@@ -661,3 +661,12 @@ LuxeCraft is fully implemented and production-ready:
 - [x] Show all categories name-sorted; mobile nav scrollable so bottom buttons stay reachable.
 - [x] Run storefront checks (2026-12-29: tsc clean + Next build pass).
 - [ ] Deploy to AWS with the collection-count fix, then verify on mobile: full collections list visible/scrollable.
+
+---
+
+## User-Reported Fix — Search Crash (2026-12-29)
+
+- [x] Root cause: client-side search filter called `.toLowerCase()` on `description: null` from list responses — every search failed.
+- [x] Search page uses server-side search (all pages of matches); API search also covers shortDescription.
+- [x] Verify builds/tests (2026-12-29: API tsc clean + jest 13/13, storefront tsc clean + Next build pass; live API search spot-checked).
+- [ ] Deploy to AWS (user runs pull/build/up for api + storefront), then verify live: search "Buddha" finds the figurine; mobile menu lists all 11 collections.
