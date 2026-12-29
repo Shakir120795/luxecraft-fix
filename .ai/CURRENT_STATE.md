@@ -997,3 +997,15 @@ User report: a sale price set on a listing could not be removed — clearing the
 - API DTOs (create/update product, create variant): `salePrice` now accepts an explicit `null` via a null-preserving @Transform; null clears the stored sale price, an absent field leaves it unchanged. Services already treat null correctly (update spreads on !== undefined; create assigns directly). Verified with a throwaway jest spec against the real UpdateProductDto (null survives + validates, absent stays undefined, numbers parse) — 3/3 pass, spec removed after the check.
 - Admin editor: an empty Sale Price field now sends `salePrice: null` for the product, for every variant, and in both price-sync directions (main <-> base size, main -> Default variant), so clearing the sale in one place clears it everywhere the price is displayed/charged.
 - Result: the admin can freely switch any listing between sale price and regular price by setting or clearing the field. API tsc clean + jest 13/13; admin tsc clean + Next build pass. Deployment pending the user's pull/build/up.
+
+---
+
+## Fix — Collection Pages And Search Only Saw The First 12 Products (2026-12-29)
+
+User report (video): on mobile, HERIZ RUGS from the side menu showed 1 piece while HERIZ RUGS from the top RUGS tab showed 3 products. Root cause: the collection page (`/categories/[slug]`) fetched a single default-sized product page (API default take=12) and filtered it client-side by categoryId, while the products page filters by category server-side. With 54 products live, every collection undercounted — live census 29 Dec: 10 of 11 categories mismatched (CHINES 14 vs 4 shown, HERIZ 4 vs 1, KILIM 6 vs 1, MODERN 11 vs 4, PERSIAN/PERSION 5 vs 2, OUSHAK/TIBETAN/Hand Knotted/Hand Tufted/Crafts & Statues showed 0 despite having products). The search page had the identical bug: it searched only the first 12 products.
+
+- Storefront lib: new `getAllProducts(categoryId?)` helper that pages through the products API (48 per page) until the full set is collected.
+- Collection page: fetches the category's products server-side via `getAllProducts(category.id)` (all pages), keeping the ACTIVE filter — counts now match the products page.
+- Search page: searches `getAllProducts()` instead of the first 12.
+- Storefront tsc clean + Next build pass. Deployment pending the user's pull/build/up (this deploy also carries the 29 Nov sale-removal fix 179ef59 if it was not already deployed).
+- Data notes for the owner (not code): category names "CHINES RUGS" and "PERSION RUGS" are misspelled in the database (rename in admin; slugs/links unaffected), and KILIM RUGS contains two listings with the identical name "Olive, Ochre & Taupe Swedish Geometric Kilim Rug" (possible duplicate).

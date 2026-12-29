@@ -642,3 +642,13 @@ LuxeCraft is fully implemented and production-ready:
 - [x] API DTOs accept null for salePrice (null-preserving transform); editor sends null when the sale field is empty (product, variants, both sync directions).
 - [x] Verify builds/tests (2026-11-29: API tsc clean + jest 13/13, DTO semantics spec 3/3, admin tsc clean + Next build pass).
 - [ ] Deploy to AWS (user runs pull/build/up), then verify live: clear a listing's sale price in admin, save, confirm the storefront shows the regular price with no strikethrough.
+
+---
+
+## User-Reported Fix — Collection Count Mismatch (Heriz 1 vs 3) + Search Truncation (2026-12-29)
+
+- [x] Root cause: collection page and search page fetched only the API's default first page (12 of 54 products) and filtered client-side.
+- [x] Add `getAllProducts` paging helper; collection page fetches its category server-side (all pages); search covers the full catalogue.
+- [x] Run storefront checks (2026-12-29: tsc clean + Next build pass).
+- [ ] Deploy to AWS (user runs pull/build/up), then verify live: every collection count equals the products-page count for that category; search finds products beyond the first 12.
+- [ ] Owner data cleanup in admin: rename CHINES RUGS -> CHINESE RUGS and PERSION RUGS -> PERSIAN RUGS; check the duplicate-named Kilim listing.
