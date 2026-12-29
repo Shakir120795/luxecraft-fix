@@ -670,3 +670,14 @@ LuxeCraft is fully implemented and production-ready:
 - [x] Search page uses server-side search (all pages of matches); API search also covers shortDescription.
 - [x] Verify builds/tests (2026-12-29: API tsc clean + jest 13/13, storefront tsc clean + Next build pass; live API search spot-checked).
 - [ ] Deploy to AWS (user runs pull/build/up for api + storefront), then verify live: search "Buddha" finds the figurine; mobile menu lists all 11 collections.
+
+---
+
+## Security Hardening (2026-12-29)
+
+- [x] Audit live surface + auth/payments/secrets code paths (results in CURRENT_STATE).
+- [x] JWT production fail-fast, nginx security headers, .env.vps gitignore, poweredByHeader off.
+- [x] Verify builds/tests (2026-12-29: API tsc clean + jest 13/13, storefront + admin Next builds pass).
+- [ ] Pre-deploy check on server: all 4 JWT secrets present in .env.vps (count only, never print values).
+- [ ] Deploy (pull, build api+storefront+admin, up incl. nginx recreate), then verify headers live.
+- [ ] Owner: make GitHub repo private after setting up server pull credentials; confirm admin 2FA enabled; run dependency audit (Dependabot/local npm audit).

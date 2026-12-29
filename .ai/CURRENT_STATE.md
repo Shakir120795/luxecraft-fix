@@ -1026,3 +1026,17 @@ Live verification of the collection-count deploy (Heriz 4 pieces, Tibetan 8 piec
 - API search OR extended with `shortDescription` so server matching covers every field the old client filter intended.
 - `getAllProducts` generalized to take `{ categoryId?, search? }`; collection page updated to the new signature.
 - Verified against live API before deploy: `search=Buddha` returns the Thai Buddha figurine, `search=heriz` returns 4. API tsc clean + jest 13/13; storefront tsc clean + Next build pass. Deployment pending the user's pull/build/up (api + storefront).
+
+---
+
+## Security Audit + Hardening (2026-12-29)
+
+Owner-requested security review (read-only live checks + code inspection). Verified good: no real secrets in the repo (env example files are placeholders; no commit ever touched a real .env; no hardcoded live keys), payment webhooks require and verify signatures (Stripe/Razorpay/PayPal), rate limiting (100/min global, 10/min auth), bcrypt admin passwords with 2FA available, httpOnly+Secure+SameSite cookies, CORS pinned to the storefront origin, TLS 1.2/1.3 with HTTP->HTTPS redirect, no Swagger/admin/env/git exposure on the storefront domain, no cost/supplier fields in public product payloads, Cloudflare in front.
+
+Findings fixed in code:
+- JWT secrets silently fell back to public dev defaults if env vars were missing — API now refuses to boot in production without strong JWT_SECRET / JWT_REFRESH_SECRET / ADMIN_JWT_SECRET / ADMIN_JWT_REFRESH_SECRET. BEFORE deploying, confirm all four are set in the server .env.vps or the API will not start.
+- Missing security headers — nginx now sends HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and hides server tokens on storefront/admin/api hosts (nginx container must be recreated to pick up the template).
+- `.env.vps` added to .gitignore (real secrets file was committable by accident).
+- `X-Powered-By: Next.js` disabled in storefront and admin.
+
+Owner actions still open: the GitHub repository is PUBLIC (code and infra layout world-readable; no secrets found in it) — make it private only after arranging server pull credentials (deploy key/token), or pulls will break. Confirm admin 2FA is enabled on the live admin account. Dependency vulnerability scan could not run from the build VM (registry policy) — use GitHub Dependabot or a local `npm audit`.
